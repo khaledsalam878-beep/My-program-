@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>ذاكر - نسخة خالد (أذكار متنوعة)</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/react@18/umd/react.production.min.js"></script>
+    <script src="https://unpkg.com/react-dom@18/umd/react-dom.production.min.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cairo:wght@400;700&display=swap');
+        body { 
+            font-family: 'Cairo', sans-serif; 
+            touch-action: manipulation;
+            user-select: none; 
+        }
+        .quran-font { font-family: 'Amiri', serif; }
+        .tap-area:active { background-color: rgba(16, 185, 129, 0.1); }
+        .counter-animate { transition: all 0.1s cubic-bezier(0.175, 0.885, 0.32, 1.275); }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 overflow-hidden">
+    <div id="root"></div>
+
+    <script type="text/babel">
+        const { useState, useEffect, useCallback } = React;
+
+        function KhaledAzkarApp() {
+            // قائمة الأذكار المضافة
+            const azkarList = [
+                { id: 1, text: "سبحان الله وبحمده" },
+                { id: 2, text: "أستغفر الله وأتوب إليه" },
+                { id: 3, text: "لا حول ولا قوة إلا بالله" },
+                { id: 4, text: "اللهم صلِّ وسلم على نبينا محمد" },
+                { id: 5, text: "لا إله إلا الله وحده لا شريك له" },
+                { id: 6, text: "سبحان الله العظيم" }
+            ];
+
+            const [count, setCount] = useState(() => {
+                const saved = localStorage.getItem('khaled_infinite_count');
+                return saved ? parseInt(saved) : 0;
+            });
+            
+            const [currentZikr, setCurrentZikr] = useState(azkarList[0].text);
+            const [isAnimating, setIsAnimating] = useState(false);
+
+            useEffect(() => {
+                localStorage.setItem('khaled_infinite_count', count);
+            }, [count]);
+
+            const handleTap = useCallback(() => {
+                setCount(prev => prev + 1);
+                setIsAnimating(true);
+                if (navigator.vibrate) navigator.vibrate(45);
+                setTimeout(() => setIsAnimating(false), 80);
+            }, []);
+
+            const handleReset = (e) => {
+                e.stopPropagation();
+                if(confirm("هل تريد تصفير العداد؟")) setCount(0);
+            };
+
+            return (
+                <div 
+                    className="h-screen w-full flex flex-col items-center justify-between py-8 px-6 tap-area cursor-pointer"
+                    onClick={handleTap}
+                >
+                    {/* العلوي: قائمة اختيار الذكر */}
+                    <div className="w-full max-w-sm z-20" onClick={e => e.stopPropagation()}>
+                        <div className="relative group">
+                            <select 
+                                value={currentZikr}
+                                onChange={(e) => { setCurrentZikr(e.target.value); }}
+                                className="w-full bg-slate-900 border border-slate-800 p-4 rounded-2xl text-center text-emerald-500 font-bold text-lg outline-none appearance-none cursor-pointer shadow-xl quran-font"
+                            >
+                                {azkarList.map(zikr => (
+                                    <option key={zikr.id} value={zikr.text} className="bg-slate-900 text-white">
+                                        {zikr.text}
+                                    </option>
+                                ))}
+                            </select>
+                            <div className="absolute left-4 top-1/2 -translate-y-1/2 pointer-events-none text-emerald-500 opacity-50">
+                                ▼
+                            </div>
+                        </div>
+                    </div>
+
+                    {/* المنتصف: العداد */}
+                    <div className="flex flex-col items-center justify-center text-center px-4">
+                        <p className="text-emerald-500/60 mb-4 text-xl quran-font h-8">
+                            {currentZikr}
+                        </p>
+                        <div className={`text-8xl md:text-9xl font-bold tracking-tighter counter-animate ${isAnimating ? 'scale-110 text-emerald-400' : 'scale-100 text-white'}`}>
+                            {count.toLocaleString()}
+                        </div>
+                        <p className="text-slate-600 mt-8 text-xs tracking-[0.3em] uppercase animate-pulse">
+                            إضغط للزيادة
+                        </p>
+                    </div>
+
+                    {/* السفلي: هوية خالد والتحكم */}
+                    <div className="w-full max-w-xs flex flex-col gap-4 z-10 text-center">
+                        <button 
+                            onClick={handleReset}
+                            className="text-slate-500 text-xs hover:text-red-400 transition-colors uppercase tracking-widest"
+                        >
+                            تصفير العداد الحالي
+                        </button>
+                        
+                        <div className="pt-6 pb-2 border-t border-slate-900/50">
+                            <p className="text-emerald-500 font-bold text-xl tracking-wide">خالد</p>
+                            <p className="text-slate-500 text-sm font-mono mt-1 select-all">01222652380</p>
+                        </div>
+                    </div>
+
+                    {/* الخلفية التفاعلية */}
+                    <div className="fixed inset-0 pointer-events-none flex items-center justify-center opacity-10">
+                        <div className={`w-96 h-96 bg-emerald-500 rounded-full blur-[110px] transition-transform duration-500 ${isAnimating ? 'scale-125' : 'scale-100'}`}></div>
+                    </div>
+                </div>
+            );
+        }
+
+        const root = ReactDOM.createRoot(document.getElementById('root'));
+        root.render(<KhaledAzkarApp />);
+    </script>
+</body>
+</html>
